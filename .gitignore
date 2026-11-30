@@ -131,3 +131,5 @@ dist
 
 # Sessions 
 sessions
+
+.DS_Store
