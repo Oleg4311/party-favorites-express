@@ -1,24 +1,14 @@
-const express = require('express');
-
-const router = express.Router();
-
-const { Party, Comment, User } = require('../../db/models');
-
+const router = require('express').Router();
+const { Party } = require('../../db/models');
 const renderTemplate = require('../lib/renderTemplate');
+const PartyPage = require('../views/Party');
+const { wrap, parseId } = require('../lib/http');
 
-const PartyComponent = require('../views/Party');
-
-router.get('/:id', async (req, res) => {
-  const userName = req.session?.username;
-  const { id } = req.params;
-
-  try {
-    const currentUser = await User.findOne({ where: { name: userName }, raw: true });
-    const party = await Party.findOne({ where: { id } });
-    renderTemplate(PartyComponent, { party, userName, currentUser }, res);
-  } catch (error) {
-    console.log('Ошибка:', error);
-  }
-});
+router.get('/:id', wrap(async (req, res) => {
+  const id = parseId(req.params.id);
+  const party = id ? await Party.findByPk(id, { raw: true }) : null;
+  if (!party) return res.status(404).send('Вечеринка не найдена');
+  return renderTemplate(PartyPage, { party, userName: req.session.user.name }, res);
+}));
 
 module.exports = router;

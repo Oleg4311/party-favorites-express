@@ -1,19 +1,13 @@
-const mainDiv = document.querySelector('.container');
-mainDiv.addEventListener('click', async (e) => {
-  if (e.target.id === 'btn-like') {
-    const { id } = e.target.parentNode.parentNode;
-    const response = await fetch('/delete', {
-      method: 'DELETE',
-      headers: {
-        'Content-type': 'application/json',
-      },
-      body: JSON.stringify({ id }),
-    });
+const list = document.querySelector('#firstDiv');
 
-    const result = await response.json();
-
-    if (result.destroy === 'OK') {
-      mainDiv.removeChild(e.target.parentNode.parentNode);
-    }
-  }
+list.addEventListener('click', async (event) => {
+  const button = event.target.closest('.removeBtn');
+  if (!button) return;
+  const card = button.closest('.party');
+  const response = await fetch('/delete', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: card.dataset.id }),
+  });
+  if (response.ok) card.remove();
 });

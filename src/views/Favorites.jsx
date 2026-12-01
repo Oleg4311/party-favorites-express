@@ -8,7 +8,7 @@ module.exports = function Favorites({ parties, userName }) {
       <link rel="stylesheet" href="/styles/Favorites.css" />
       <div className="container" id="firstDiv">
         {parties.map((party) => (
-          <div id={`${party.id}`} className="party">
+          <div key={party.id} data-id={party.id} className="party">
             <p id="partyName">
               Название вечеринки:
               {' '}
@@ -24,16 +24,12 @@ module.exports = function Favorites({ parties, userName }) {
               {' '}
               {party.description}
             </p>
-            <a id="href" href={`/party/${party.id}`}>
-              <button className="floating-button" id="href" type="submit">Подробнее</button>
-            </a>
-            <form action="/delete" method="DELETE">
-              <button className="floating-button" type="button" id="btn-like">Убрать из избранных</button>
-            </form>
+            <a className="floating-button" href={`/party/${party.id}`}>Подробнее</a>
+            <button className="floating-button removeBtn" type="button">Убрать из избранных</button>
           </div>
         ))}
       </div>
-      <script defer src="js/deleteFavParty.js" />
+      <script defer src="/js/deleteFavParty.js" />
     </Layout>
   );
 };

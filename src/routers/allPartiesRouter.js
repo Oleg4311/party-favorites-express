@@ -1,21 +1,12 @@
-const express = require('express');
-
-const router = express.Router();
-
+const router = require('express').Router();
 const { Party } = require('../../db/models');
-
 const renderTemplate = require('../lib/renderTemplate');
-
 const Main = require('../views/Main');
+const { wrap } = require('../lib/http');
 
-router.get('/', async (req, res) => {
-  try {
-    const userName = req.session?.username;
-    const parties = await Party.findAll({ raw: true });
-    renderTemplate(Main, { parties, userName }, res);
-  } catch (error) {
-    console.log('Ошибка:', error);
-  }
-});
+router.get('/', wrap(async (req, res) => {
+  const parties = await Party.findAll({ order: [['id', 'ASC']], raw: true });
+  renderTemplate(Main, { parties, userName: req.session.user?.name }, res);
+}));
 
 module.exports = router;

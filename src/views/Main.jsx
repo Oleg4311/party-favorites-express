@@ -9,7 +9,7 @@ function Main({ parties, userName }) {
       <div className="container1" id="firstDiv">
         <div className="container">
           {parties.map((party) => (
-            <div className="party" id={`${party.id}`}>
+            <div className="party" key={party.id}>
               <p>
                 Название вечеринки:
                 {' '}
@@ -32,11 +32,9 @@ function Main({ parties, userName }) {
                 </span>
               </p>
 
-              <a type="submit" id="href" href={`/party/${party.id}`}>
-                <button type="submit" className="viewBook floating-button" id={`${party.id}`}>Показать вечеринку</button>
-              </a>
+              <a className="viewBook floating-button" href={`/party/${party.id}`}>Показать вечеринку</a>
 
-              <button type="button" className="addBtn floating-button" id={`${party.id}`}>В избранное</button>
+              <button type="button" className="addBtn floating-button" data-id={party.id}>В избранное</button>
 
             </div>
           ))}

@@ -1,25 +1,16 @@
-const express = require('express');
-
-const router = express.Router();
-const { User, Party, Connect } = require('../../db/models');
+const router = require('express').Router();
+const { User, Party } = require('../../db/models');
 const renderTemplate = require('../lib/renderTemplate');
 const Favorites = require('../views/Favorites');
+const { wrap } = require('../lib/http');
 
-router.get('/', async (req, res) => {
-  try {
-    const userName = req.session.username;
-    const currentUserId = await User.findOne({ where: { name: userName }, raw: true });
-    const userId = currentUserId.id;
-    const userPartiesConnect = await Connect.findAll({ where: { userId } });
-    const parties = [];
-    for (let i = 0; i < userPartiesConnect.length; i++) {
-      const a = await Party.findOne({ raw: true, where: { id: userPartiesConnect[i].partyId } });
-      parties.push(a);
-    }
-    renderTemplate(Favorites, { userName, parties }, res);
-  } catch (error) {
-    console.log('Ошибка', error);
-  }
-});
+router.get('/', wrap(async (req, res) => {
+  const { id, name } = req.session.user;
+  const parties = await Party.findAll({
+    include: { model: User, where: { id }, attributes: [] },
+    order: [['id', 'ASC']],
+  });
+  renderTemplate(Favorites, { userName: name, parties: parties.map((p) => p.get({ plain: true })) }, res);
+}));
 
 module.exports = router;

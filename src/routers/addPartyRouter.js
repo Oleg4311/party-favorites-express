@@ -1,19 +1,14 @@
-const express = require('express');
+const router = require('express').Router();
+const { Connect, Party } = require('../../db/models');
+const { wrap, parseId } = require('../lib/http');
 
-const router = express.Router();
-const { Connect, User } = require('../../db/models');
-const renderTemplate = require('../lib/renderTemplate');
-
-router.post('/', async (req, res) => {
-  const partyId = req.body.id;
-  try {
-    const userName = req.session.username;
-    const currentUserId = await User.findOne({ where: { name: userName } });
-    const userId = currentUserId.id;
-    await Connect.findOrCreate({ where: { userId, partyId }, defaults: { userId, partyId } });
-  } catch (error) {
-    console.log('Error ==>', error);
+router.post('/', wrap(async (req, res) => {
+  const partyId = parseId(req.body.id);
+  if (!partyId || !(await Party.findByPk(partyId))) {
+    return res.status(404).json({ error: 'Вечеринка не найдена' });
   }
-});
+  await Connect.findOrCreate({ where: { userId: req.session.user.id, partyId } });
+  return res.json({ added: 'OK' });
+}));
 
 module.exports = router;

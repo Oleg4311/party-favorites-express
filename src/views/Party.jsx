@@ -2,9 +2,7 @@ const React = require('react');
 
 const Layout = require('./Layout');
 
-function Party({
-  party, userName, description, currentUser,
-}) {
+function Party({ party, userName }) {
   return (
     <Layout userName={userName}>
       <div className="container">

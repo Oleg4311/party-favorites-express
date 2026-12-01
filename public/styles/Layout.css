@@ -9,7 +9,7 @@
 }
 
 #add {
-    width: 136px;
+    white-space: nowrap;
 }
 
 .container-fluid {
@@ -18,7 +18,7 @@
 
 body {
     font-family: 'Roboto', sans-serif;
-    background-image: url(https://kartinkin.net/uploads/posts/2022-02/1645920241_50-kartinkin-net-p-kartinki-otkritaya-kniga-55.jpg);
+    background-image: linear-gradient(135deg, #fde7f3, #e0e7ff);
     /* color: rgba(220, 243, 12, 0.87); */
     font-weight: 1000;
     background-size: 100%;

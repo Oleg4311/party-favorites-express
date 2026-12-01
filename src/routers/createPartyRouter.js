@@ -1,38 +1,23 @@
-const express = require('express');
-
-const router = express.Router();
+const router = require('express').Router();
 const { Party } = require('../../db/models');
 const renderTemplate = require('../lib/renderTemplate');
 const CreateParty = require('../views/CreateParty');
+const { wrap, text } = require('../lib/http');
 
 router.get('/', (req, res) => {
-  try {
-    const userName = req.session?.username;
-    if (userName) {
-      const wrong = 'Пожалуйста заполните все поля. Незаполнение всех полей и отправки формы вас вернёт на главную страницу!';
-      renderTemplate(CreateParty, { userName, wrong }, res);
-    }
-  } catch (error) {
-    console.log('Ошибка:', error);
-  }
+  renderTemplate(CreateParty, { userName: req.session.user.name }, res);
 });
 
-router.post('/', async (req, res) => {
-  const {
-    partyName, location, description,
-  } = req.body;
-  try {
-    if (partyName !== '' && location !== '' && description !== '') {
-      await Party.create({
-        partyName, location, description,
-      });
-      res.redirect('/');
-    } else {
-      res.redirect('/');
-    }
-  } catch (error) {
-    res.send(`Error ----> ${error}`);
+router.post('/', wrap(async (req, res) => {
+  const partyName = text(req.body.partyName);
+  const location = text(req.body.location);
+  const description = text(req.body.description);
+  if (!partyName || !location || !description) {
+    res.status(400);
+    return renderTemplate(CreateParty, { userName: req.session.user.name, error: 'Заполните все поля' }, res);
   }
-});
+  await Party.create({ partyName, location, description });
+  return res.redirect('/');
+}));
 
 module.exports = router;

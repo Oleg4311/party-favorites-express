@@ -1,17 +1,14 @@
 const router = require('express').Router();
-const { Connect, User } = require('../../db/models');
+const { Connect } = require('../../db/models');
+const { wrap, parseId } = require('../lib/http');
 
-router.delete('/', async (req, res) => {
-  const userName = req.session.username;
-  const currentUserId = await User.findOne({ where: { name: userName }, raw: true });
-  const userId = currentUserId.id;
-  const { id } = req.body;
-  try {
-    await Connect.destroy({ where: { userId, partyId: id } });
-    res.json({ destroy: 'OK' });
-  } catch (error) {
-    console.log(error);
-  }
-});
+router.delete('/', wrap(async (req, res) => {
+  const partyId = parseId(req.body.id);
+  const removed = partyId
+    ? await Connect.destroy({ where: { userId: req.session.user.id, partyId } })
+    : 0;
+  if (!removed) return res.status(404).json({ error: 'В избранном такой вечеринки нет' });
+  return res.json({ destroy: 'OK' });
+}));
 
 module.exports = router;
